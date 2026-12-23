@@ -37,10 +37,10 @@ input{font-family:inherit;font-size:16px}
 .tb{flex:1;min-width:0}
 .tt{font-weight:600;word-break:break-word;line-height:1.8}
 .qty{display:inline-block;background:var(--soft);color:var(--ght);border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
-.tag{display:inline-block;border:1px solid var(--bd2);color:var(--mut);border-radius:8px;padding:0 8px;font-size:12px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.tag{display:inline-block;border:1px solid var(--bd2);border-radius:8px;padding:0 6px;font-size:17px;margin-inline-start:6px;vertical-align:middle}
 .tm{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.6;word-break:break-word}
-.state{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap;padding-top:6px}
-.state.on{color:var(--c)}
+.basket{font-size:28px;line-height:1.2;flex-shrink:0;filter:grayscale(1) brightness(.6)}
+.basket.on{filter:none}
 .empty{text-align:center;color:#94a3b8;padding:24px 0;line-height:1.8}
 .hint{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 0;line-height:1.7}
 label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:var(--mut2)}
@@ -191,7 +191,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
 <div id="toast"></div>
 
 <script>
-var VER='2.2',KEY='ration-list-v1';
+var VER='2.3',KEY='ration-list-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -375,10 +375,11 @@ function renderList(){
   var h='<h2>'+T('listTitle')+'</h2>';
 
   l.forEach(function(p){
-    var c=cat(p.category);
+    var catName=T('cat_'+p.category);
     var quantity=p.quantity?' <span class="qty">'+esc(p.quantity)+'</span>':'';
-    var category=' <span class="tag">'+c[1]+' '+T('cat_'+p.category)+'</span>';
+    var category=' <span class="tag" role="img" aria-label="'+catName+'" title="'+catName+'">'+cat(p.category)[1]+'</span>';
     var note=p.note?'<div class="tm">'+esc(p.note)+'</div>':'';
+    var state=p.inCart?T('inCart'):T('waiting');
 
     h+=
       '<div class="task'+(p.inCart?' dn':'')+'">'+
@@ -387,7 +388,7 @@ function renderList(){
           '<div class="tt">'+esc(p.name)+quantity+category+'</div>'+
           note+
         '</div>'+
-        '<div class="state'+(p.inCart?' on':'')+'">'+(p.inCart?T('inCart'):T('waiting'))+'</div>'+
+        '<span class="basket'+(p.inCart?' on':'')+'" role="img" aria-label="'+state+'">🧺</span>'+
       '</div>';
   });
 
