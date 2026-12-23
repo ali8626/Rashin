@@ -10,8 +10,8 @@ android {
         applicationId 'com.ration.app'
         minSdk 23
         targetSdk 34
-        versionCode 6
-        versionName '2.4'
+        versionCode 8
+        versionName '2.6'
     }
 
     signingConfigs {
