@@ -29,16 +29,14 @@ input{font-family:inherit;font-size:16px}
 .bar{height:10px;background:var(--bd2);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
 .pc{text-align:left;font-size:13px;color:var(--mut);margin-top:6px;line-height:1.6}
-.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.ib{background:var(--soft);border-radius:10px;width:40px;height:40px;font-size:18px;color:var(--tx);padding:0;flex-shrink:0}
-.pill{background:var(--c);color:#fff;padding:8px 18px;border-radius:20px;font-weight:700;min-height:40px}
 .task{display:flex;gap:12px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--bd)}
 .task:last-child{border-bottom:0}
 .chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--c);background:var(--card);color:#fff;font-size:19px;flex-shrink:0;padding:0;display:flex;align-items:center;justify-content:center}
 .task.dn .chk{background:var(--c)}
 .task.dn .tt{color:#94a3b8;text-decoration:line-through}
 .tb{flex:1;min-width:0}
-.tt{font-weight:600;word-break:break-word;line-height:1.6}
+.tt{font-weight:600;word-break:break-word;line-height:1.8}
+.qty{display:inline-block;background:var(--soft);color:var(--ght);border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
 .tm{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.6;word-break:break-word}
 .state{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap;padding-top:6px}
 .state.on{color:var(--c)}
@@ -118,7 +116,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
   <div class="top">
     <div class="hd">
       <h1 data-t="setT">الإعدادات</h1>
-      <small data-t="setS">إضافة وتعديل وحذف وإخفاء المشتريات</small>
+      <small data-t="setS">إضافة وتعديل وحذف وإخفاء السلع</small>
     </div>
     <button class="hb" data-act="back">✕</button>
   </div>
@@ -139,17 +137,19 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
     </div>
 
     <div class="card">
-      <h2 id="formTitle">إضافة مشترى</h2>
-      <div class="tm" id="formMonth"></div>
+      <h2 id="formTitle">إضافة سلعة</h2>
 
-      <label data-t="lblName">اسم المشترى</label>
+      <label data-t="lblName">اسم السلعة</label>
       <input class="in" id="fName" data-p="phName" maxlength="120" placeholder="مثال: معكرونة أبو قوس">
+
+      <label data-t="lblQty">كمية السلعة</label>
+      <input class="in" id="fQty" data-p="phQty" maxlength="30" placeholder="مثال: 2 أو 2 كيس">
 
       <label data-t="lblCat">الفئة</label>
       <div class="chips" id="chips"></div>
 
-      <label data-t="lblNote">الكمية أو ملاحظة (اختياري)</label>
-      <input class="in" id="fNote" data-p="phNote" maxlength="150" placeholder="مثال: كيس واحد">
+      <label data-t="lblNote">الملاحظات (اختياري)</label>
+      <input class="in" id="fNote" data-p="phNote" maxlength="150" placeholder="مثال: من المتجر القريب">
 
       <div class="row">
         <button class="pri" id="saveBtn" data-act="save">إضافة</button>
@@ -158,7 +158,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
     </div>
 
     <div class="card">
-      <h2 id="mTitle">إدارة المشتريات</h2>
+      <h2 id="mTitle">إدارة السلع</h2>
       <div id="mlist"></div>
     </div>
 
@@ -171,7 +171,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
 
 <div class="modal" id="cm">
   <div class="sheet">
-    <h3 data-t="delT">حذف المشترى؟</h3>
+    <h3 data-t="delT">حذف السلعة؟</h3>
     <p id="cmP"></p>
 
     <div class="row">
@@ -191,59 +191,74 @@ var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 var L={
 ar:{
 hTitle:'راشن',hSub:'قائمة مشتريات الشهر',
-setT:'الإعدادات',setS:'إضافة وتعديل وحذف وإخفاء المشتريات',
+setT:'الإعدادات',setS:'إضافة وتعديل وحذف وإخفاء السلع',
 dark:'الوضع الداكن',lang:'اللغة',verL:'رقم النسخة',
-monthList:'قائمة',inCart:'في السلة',remaining:'متبقٍ',items:'أصناف',
-addFirst:'أضف مشتريات هذا الشهر من قائمة ☰ الإعدادات',
-listTitle:'مشتريات هذا الشهر',otherMonth:'مشتريات الشهر',
-empty:'قائمة هذا الشهر فارغة 🛍️',emptyH:'أضف أصنافًا مثل المعكرونة أبو قوس وشاي أخضر من الإعدادات',
-hint:'اضغط الدائرة عند وضع الصنف في سلة المشتريات، واضغطها مرة أخرى للتراجع.',
-waiting:'بانتظار الشراء',addedCart:'تمت إضافته إلى السلة ✓',removedCart:'أُعيد إلى قائمة المشتريات',
-addT:'إضافة مشترى',editT:'تعديل مشترى',addedTo:'تُضاف إلى شهر',
-lblName:'اسم المشترى',phName:'مثال: معكرونة أبو قوس',
-lblCat:'الفئة',lblNote:'الكمية أو ملاحظة (اختياري)',phNote:'مثال: كيس واحد',
+listNow:'قائمة هذا الشهر',inCart:'في السلة',remaining:'متبقٍ',
+addFirst:'أضف سلع هذا الشهر من قائمة ☰ الإعدادات',
+listTitle:'قائمة المشتريات',
+empty:'قائمة هذا الشهر فارغة 🛍️',
+emptyH:'أضف سلعًا مثل المعكرونة أبو قوس وشاي أخضر من الإعدادات',
+hint:'اضغط الدائرة عند وضع السلعة في سلة المشتريات، واضغطها مرة أخرى للتراجع.',
+waiting:'بانتظار الشراء',addedCart:'تمت إضافتها إلى السلة ✓',removedCart:'أُعيدت إلى قائمة المشتريات',
+addT:'إضافة سلعة',editT:'تعديل سلعة',
+lblName:'اسم السلعة',phName:'مثال: معكرونة أبو قوس',
+lblQty:'كمية السلعة',phQty:'مثال: 2 أو 2 كيس',
+lblCat:'الفئة',
+lblNote:'الملاحظات (اختياري)',phNote:'مثال: من المتجر القريب',
 add:'إضافة',saveEdit:'حفظ التعديل',cancelEdit:'إلغاء التعديل',
-mTitle:'إدارة المشتريات',noItems:'لا توجد مشتريات مضافة بعد',
+mTitle:'إدارة السلع',noItems:'لا توجد سلع مضافة بعد',qtyShort:'الكمية',
 tAdded:'تمت الإضافة ✓',tSaved:'تم حفظ التعديل ✓',tDel:'تم الحذف',
-tHid:'تم إخفاء المشترى',tShow:'ظهر المشترى من جديد',hidL:'مخفي',
-hide:'إخفاء',show:'إظهار',tName:'اكتب اسم المشترى',
-delT:'حذف المشترى؟',del:'حذف',cancel:'إلغاء',
-cat_grocery:'بقالة',cat_produce:'خضار وفواكه',cat_dairy:'ألبان',
-cat_meat:'لحوم',cat_drinks:'مشروبات',cat_cleaning:'منظفات',cat_other:'أخرى',
-mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+tHid:'تم إخفاء السلعة',tShow:'ظهرت السلعة من جديد',hidL:'مخفية',
+hide:'إخفاء',show:'إظهار',tName:'اكتب اسم السلعة',
+delT:'حذف السلعة؟',del:'حذف',cancel:'إلغاء',
+cat_grocery:'بقالة',cat_produce:'خضار وفواكه',cat_dairy:'ألبان وأجبان',
+cat_meat:'لحوم ودواجن',cat_bakery:'مخبوزات',cat_frozen:'مجمدات',
+cat_canned:'معلبات',cat_drinks:'مشروبات',cat_snacks:'حلويات وسناكات',
+cat_cleaning:'منظفات',cat_personal:'عناية شخصية',
+cat_household:'أدوات منزلية',cat_other:'أخرى'
 },
 en:{
 hTitle:'Ration',hSub:'Monthly shopping list',
 setT:'Settings',setS:'Add, edit, delete and hide items',
 dark:'Dark mode',lang:'Language',verL:'Version',
-monthList:'List',inCart:'In cart',remaining:'Remaining',items:'items',
-addFirst:'Add this month’s shopping from the ☰ settings menu',
-listTitle:'This month’s shopping',otherMonth:'Monthly shopping',
-empty:'This month’s list is empty 🛍️',emptyH:'Add items from the settings menu',
+listNow:'This month’s list',inCart:'In cart',remaining:'Remaining',
+addFirst:'Add this month’s items from the ☰ settings menu',
+listTitle:'Shopping list',
+empty:'This month’s list is empty 🛍️',
+emptyH:'Add items from the settings menu',
 hint:'Tap the circle when the item is in your cart. Tap again to undo.',
 waiting:'To buy',addedCart:'Added to cart ✓',removedCart:'Returned to the shopping list',
-addT:'Add item',editT:'Edit item',addedTo:'Added to',
+addT:'Add item',editT:'Edit item',
 lblName:'Item name',phName:'Example: Green tea',
-lblCat:'Category',lblNote:'Quantity or note (optional)',phNote:'Example: One pack',
+lblQty:'Quantity',phQty:'Example: 2 or 2 packs',
+lblCat:'Category',
+lblNote:'Notes (optional)',phNote:'Example: From the nearby store',
 add:'Add',saveEdit:'Save changes',cancelEdit:'Cancel edit',
-mTitle:'Manage items',noItems:'No items added yet',
+mTitle:'Manage items',noItems:'No items added yet',qtyShort:'Qty',
 tAdded:'Added ✓',tSaved:'Changes saved ✓',tDel:'Deleted',
 tHid:'Item hidden',tShow:'Item visible again',hidL:'hidden',
 hide:'Hide',show:'Show',tName:'Enter the item name',
 delT:'Delete item?',del:'Delete',cancel:'Cancel',
-cat_grocery:'Grocery',cat_produce:'Produce',cat_dairy:'Dairy',
-cat_meat:'Meat',cat_drinks:'Drinks',cat_cleaning:'Cleaning',cat_other:'Other',
-mon:['January','February','March','April','May','June','July','August','September','October','November','December']
+cat_grocery:'Grocery',cat_produce:'Produce',cat_dairy:'Dairy and cheese',
+cat_meat:'Meat and poultry',cat_bakery:'Bakery',cat_frozen:'Frozen',
+cat_canned:'Canned food',cat_drinks:'Drinks',cat_snacks:'Sweets and snacks',
+cat_cleaning:'Cleaning',cat_personal:'Personal care',
+cat_household:'Household',cat_other:'Other'
 }};
 
-var MON=L[lang].mon;
 var CATS=[
 ['grocery','#16a34a','🛒'],
 ['produce','#65a30d','🥬'],
 ['dairy','#2563eb','🥛'],
 ['meat','#dc2626','🥩'],
+['bakery','#d97706','🍞'],
+['frozen','#0284c7','🧊'],
+['canned','#78716c','🥫'],
 ['drinks','#0891b2','🥤'],
+['snacks','#db2777','🍪'],
 ['cleaning','#7c3aed','🧴'],
+['personal','#0d9488','🧼'],
+['household','#475569','🏠'],
 ['other','#64748b','📦']
 ];
 
@@ -251,10 +266,7 @@ function T(k){return L[lang][k]||k}
 function $(i){return document.getElementById(i)}
 function pad(n){return n<10?'0'+n:''+n}
 function currentMonth(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)}
-function shiftMonth(k,n){var p=k.split('-'),d=new Date(+p[0],+p[1]-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
-function monthLabel(k){var p=k.split('-');return MON[+p[1]-1]+' '+p[0]}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function arr(p){return (lang==='ar')===p?'›':'‹'}
 function cat(id){for(var i=0;i<CATS.length;i++){if(CATS[i][0]===id)return CATS[i]}return CATS[CATS.length-1]}
 
 function eyeSvg(off){
@@ -266,7 +278,7 @@ function eyeSvg(off){
 }
 
 function newForm(){
-  return {id:null,name:'',category:'grocery',note:''};
+  return {id:null,name:'',quantity:'',category:'grocery',note:''};
 }
 
 var items=[],raw=null;
@@ -278,7 +290,7 @@ try{
 
 if(!Array.isArray(items))items=[];
 
-/* ترحيل المشتريات القديمة إلى القائمة الجديدة إن وجدت */
+/* ترحيل البيانات القديمة دون حذفها */
 if(raw===null){
   try{
     var old=JSON.parse(localStorage.getItem('ration-purchases-v1')||'[]');
@@ -287,9 +299,11 @@ if(raw===null){
     if(Array.isArray(old)){
       old.forEach(function(p,i){
         if(!p||!p.name)return;
+
         items.push({
           id:'old'+Date.now()+i,
           name:String(p.name),
+          quantity:'',
           category:oldMap[p.category]||'other',
           note:String(p.store||''),
           month:/^\d{4}-\d{2}/.test(p.date||'')?p.date.slice(0,7):currentMonth(),
@@ -308,6 +322,7 @@ items=items.filter(function(p){
   return {
     id:String(p.id||('p'+Date.now()+i)),
     name:String(p.name).slice(0,120),
+    quantity:String(p.quantity||'').slice(0,30),
     category:cat(p.category)[0],
     note:String(p.note||'').slice(0,150),
     month:/^\d{4}-\d{2}$/.test(p.month||'')?p.month:currentMonth(),
@@ -317,7 +332,6 @@ items=items.filter(function(p){
   };
 });
 
-var viewMonth=currentMonth();
 var ed=newForm();
 var delId=null,tt=null;
 
@@ -341,8 +355,10 @@ function toast(m){
 }
 
 function listForMonth(){
+  var month=currentMonth();
+
   return items.filter(function(p){
-    return !p.hidden&&p.month===viewMonth;
+    return !p.hidden&&p.month===month;
   }).sort(function(a,b){
     return a.created-b.created;
   });
@@ -354,41 +370,41 @@ function renderStats(){
   var done=l.filter(function(p){return p.inCart}).length;
   var left=total-done;
   var pct=total?Math.round(done*100/total):0;
-  var note=total?(pct+'% · '+T('inCart')+': '+done+' · '+T('remaining')+': '+left):T('addFirst');
+  var note=total
+    ? pct+'% · '+T('inCart')+': '+done+' · '+T('remaining')+': '+left
+    : T('addFirst');
 
   $('stats').innerHTML=
-    '<div class="sr"><span>'+T('monthList')+' '+monthLabel(viewMonth)+'</span><b>'+done+' / '+total+'</b></div>'+
+    '<div class="sr"><span>'+T('listNow')+'</span><b>'+done+' / '+total+'</b></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
     '<div class="pc">'+esc(note)+'</div>';
 }
 
 function renderList(){
   var l=listForMonth();
-  var isCurrent=viewMonth===currentMonth();
-  var pill=monthLabel(viewMonth)+(isCurrent?'':' ↩');
-  var title=isCurrent?T('listTitle'):T('otherMonth');
-
-  var h=
-    '<div class="nav">'+
-      '<button class="ib" data-act="prevMonth">'+arr(true)+'</button>'+
-      '<button class="pill" data-act="thisMonth">'+pill+'</button>'+
-      '<button class="ib" data-act="nextMonth">'+arr(false)+'</button>'+
-    '</div>'+
-    '<h2>'+title+'</h2>';
+  var h='<h2>'+T('listTitle')+'</h2>';
 
   l.forEach(function(p){
-    var c=cat(p.category);
-    var meta=[c[2]+' '+T('cat_'+p.category)];
-    if(p.note)meta.push(p.note);
+    var quantity=p.quantity
+      ? ' <span class="qty">'+esc(p.quantity)+'</span>'
+      : '';
+
+    var note=p.note
+      ? '<div class="tm">'+esc(p.note)+'</div>'
+      : '';
 
     h+=
       '<div class="task'+(p.inCart?' dn':'')+'">'+
-        '<button class="chk" data-act="toggle" data-id="'+p.id+'" aria-label="'+T('inCart')+'">'+(p.inCart?'✓':'')+'</button>'+
+        '<button class="chk" data-act="toggle" data-id="'+p.id+'" aria-label="'+T('inCart')+'">'+
+          (p.inCart?'✓':'')+
+        '</button>'+
         '<div class="tb">'+
-          '<div class="tt">'+esc(p.name)+'</div>'+
-          '<div class="tm">'+esc(meta.join(' · '))+'</div>'+
+          '<div class="tt">'+esc(p.name)+quantity+'</div>'+
+          note+
         '</div>'+
-        '<div class="state'+(p.inCart?' on':'')+'">'+(p.inCart?T('inCart'):T('waiting'))+'</div>'+
+        '<div class="state'+(p.inCart?' on':'')+'">'+
+          (p.inCart?T('inCart'):T('waiting'))+
+        '</div>'+
       '</div>';
   });
 
@@ -408,6 +424,7 @@ function renderMain(){
 
 function syncEd(){
   ed.name=$('fName').value;
+  ed.quantity=$('fQty').value;
   ed.note=$('fNote').value;
 }
 
@@ -415,10 +432,10 @@ function renderForm(fill){
   $('formTitle').textContent=ed.id?T('editT'):T('addT');
   $('saveBtn').textContent=ed.id?T('saveEdit'):T('add');
   $('cancelEdit').style.display=ed.id?'block':'none';
-  $('formMonth').textContent=ed.id?'':T('addedTo')+': '+monthLabel(currentMonth());
 
   if(fill){
     $('fName').value=ed.name;
+    $('fQty').value=ed.quantity;
     $('fNote').value=ed.note;
   }
 
@@ -431,7 +448,6 @@ function renderForm(fill){
 
 function renderManage(){
   var l=items.slice().sort(function(a,b){
-    if(a.month!==b.month)return a.month<b.month?1:-1;
     return b.created-a.created;
   });
 
@@ -439,7 +455,9 @@ function renderManage(){
   var h='';
 
   l.forEach(function(p){
-    var meta=[monthLabel(p.month),T('cat_'+p.category)];
+    var meta=[T('cat_'+p.category)];
+
+    if(p.quantity)meta.push(T('qtyShort')+': '+p.quantity);
     if(p.note)meta.push(p.note);
     if(p.inCart)meta.push(T('inCart'));
     if(p.hidden)meta.push(T('hidL'));
@@ -467,6 +485,7 @@ function doSave(){
   syncEd();
 
   var name=ed.name.trim();
+
   if(!name){
     toast(T('tName'));
     return;
@@ -487,12 +506,11 @@ function doSave(){
   }
 
   p.name=name.slice(0,120);
+  p.quantity=ed.quantity.trim().slice(0,30);
   p.category=cat(ed.category)[0];
   p.note=ed.note.trim().slice(0,150);
 
   save();
-
-  viewMonth=p.month;
   toast(isNew?T('tAdded'):T('tSaved'));
 
   resetForm();
@@ -508,7 +526,7 @@ function applyTheme(){
 
 function applyLang(){
   var d=L[lang],h=document.documentElement;
-  MON=d.mon;
+
   h.lang=lang;
   h.dir=lang==='ar'?'rtl':'ltr';
   document.title=d.hTitle;
@@ -547,18 +565,9 @@ document.addEventListener('click',function(e){
 
   var a=el.dataset.act,id=el.dataset.id,p;
 
-  if(a==='prevMonth'||a==='nextMonth'){
-    viewMonth=shiftMonth(viewMonth,a==='nextMonth'?1:-1);
-    renderMain();
-  }
-
-  else if(a==='thisMonth'){
-    viewMonth=currentMonth();
-    renderMain();
-  }
-
-  else if(a==='toggle'){
+  if(a==='toggle'){
     p=find(id);
+
     if(p){
       p.inCart=!p.inCart;
       save();
@@ -609,13 +618,16 @@ document.addEventListener('click',function(e){
 
   else if(a==='edit'){
     p=find(id);
+
     if(p){
       ed={
         id:p.id,
         name:p.name,
+        quantity:p.quantity,
         category:p.category,
         note:p.note
       };
+
       renderForm(true);
       renderManage();
       $('drawer').scrollTop=0;
@@ -624,6 +636,7 @@ document.addEventListener('click',function(e){
 
   else if(a==='hide'){
     p=find(id);
+
     if(p){
       p.hidden=!p.hidden;
       save();
@@ -635,6 +648,7 @@ document.addEventListener('click',function(e){
 
   else if(a==='del'){
     p=find(id);
+
     if(p){
       delId=p.id;
       $('cmP').textContent=p.name;
