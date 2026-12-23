@@ -191,7 +191,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
 <div id="toast"></div>
 
 <script>
-var VER='2.3',KEY='ration-list-v1';
+var VER='2.4',KEY='ration-list-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -256,7 +256,7 @@ cat_household:'Household',cat_other:'Other'
 }};
 
 var CATS=[
-['grocery','🛒'],['produce','🥬'],['dairy','🥛'],['meat','🥩'],['bakery','🍞'],
+['grocery','🛍️'],['produce','🥬'],['dairy','🥛'],['meat','🥩'],['bakery','🍞'],
 ['frozen','🧊'],['canned','🥫'],['drinks','🥤'],['snacks','🍪'],['cleaning','🧴'],
 ['personal','🧼'],['household','🏠'],['other','📦']
 ];
@@ -388,7 +388,7 @@ function renderList(){
           '<div class="tt">'+esc(p.name)+quantity+category+'</div>'+
           note+
         '</div>'+
-        '<span class="basket'+(p.inCart?' on':'')+'" role="img" aria-label="'+state+'">🧺</span>'+
+        '<span class="basket'+(p.inCart?' on':'')+'" role="img" aria-label="'+state+'">🛒</span>'+
       '</div>';
   });
 
