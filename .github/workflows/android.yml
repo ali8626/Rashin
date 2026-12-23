@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -26,9 +26,17 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build APK
-        shell: bash
+      - name: Create key and build APK
         run: |
+          if [ ! -f app/ration.keystore ]; then
+            keytool -genkeypair -keystore app/ration.keystore -storetype PKCS12 -alias ration -keyalg RSA -keysize 2048 -validity 10000 -storepass ration123 -keypass ration123 -dname "CN=Ration"
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -f app/ration.keystore
+            git commit -m "Add signing key"
+            git pull --rebase
+            git push
+          fi
           gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
