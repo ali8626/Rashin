@@ -10,7 +10,16 @@ android {
         applicationId 'com.ration.app'
         minSdk 23
         targetSdk 34
-        versionCode 4
-        versionName '2.2'
+        versionCode 5
+        versionName '2.3'
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('ration.keystore')
+            storePassword 'ration123'
+            keyAlias 'ration'
+            keyPassword 'ration123'
+        }
     }
 }
