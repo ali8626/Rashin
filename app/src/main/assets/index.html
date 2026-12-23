@@ -33,7 +33,7 @@ input{font-family:inherit;font-size:16px}
 .task:last-child{border-bottom:0}
 .chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--c);background:var(--card);color:#fff;font-size:19px;flex-shrink:0;padding:0;display:flex;align-items:center;justify-content:center}
 .task.dn .chk{background:var(--c)}
-.task.dn .tt{color:#94a3b8;text-decoration:line-through}
+.task.dn .tt{color:#94a3b8}
 .tb{flex:1;min-width:0}
 .tt{font-weight:600;word-break:break-word;line-height:1.8}
 .qty{display:inline-block;background:var(--soft);color:var(--ght);border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
@@ -158,6 +158,10 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
       <div id="mlist"></div>
     </div>
 
+    <div class="card">
+      <button class="dg" style="width:100%" data-act="reset" data-t="resetT">إعادة ضبط السلع</button>
+    </div>
+
     <div class="ver"><span data-t="verL">رقم النسخة</span>: <b id="ver"></b></div>
   </div>
 </div>
@@ -173,10 +177,21 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
   </div>
 </div>
 
+<div class="modal" id="rm">
+  <div class="sheet">
+    <h3 data-t="resetT">إعادة ضبط السلع</h3>
+    <p data-t="resetQ">إزالة علامة ✅ من جميع السلع؟</p>
+    <div class="row">
+      <button class="dg" data-act="rmok" data-t="resetOk">إعادة ضبط</button>
+      <button class="gh" data-act="rmno" data-t="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-var VER='2.1',KEY='ration-list-v1';
+var VER='2.2',KEY='ration-list-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -203,6 +218,7 @@ tAdded:'تمت الإضافة ✓',tSaved:'تم حفظ التعديل ✓',tDel:
 tHid:'تم إخفاء السلعة',tShow:'ظهرت السلعة من جديد',hidL:'مخفية',
 hide:'إخفاء',show:'إظهار',tName:'اكتب اسم السلعة',
 delT:'حذف السلعة؟',del:'حذف',cancel:'إلغاء',
+resetT:'إعادة ضبط السلع',resetQ:'إزالة علامة ✅ من جميع السلع؟',resetOk:'إعادة ضبط',resetDone:'تمت إعادة ضبط السلع ✓',
 cat_grocery:'بقالة',cat_produce:'خضار وفواكه',cat_dairy:'ألبان وأجبان',
 cat_meat:'لحوم ودواجن',cat_bakery:'مخبوزات',cat_frozen:'مجمدات',
 cat_canned:'معلبات',cat_drinks:'مشروبات',cat_snacks:'حلويات وسناكات',
@@ -231,6 +247,7 @@ tAdded:'Added ✓',tSaved:'Changes saved ✓',tDel:'Deleted',
 tHid:'Item hidden',tShow:'Item visible again',hidL:'hidden',
 hide:'Hide',show:'Show',tName:'Enter the item name',
 delT:'Delete item?',del:'Delete',cancel:'Cancel',
+resetT:'Reset items',resetQ:'Uncheck all items?',resetOk:'Reset',resetDone:'Items reset ✓',
 cat_grocery:'Grocery',cat_produce:'Produce',cat_dairy:'Dairy and cheese',
 cat_meat:'Meat and poultry',cat_bakery:'Bakery',cat_frozen:'Frozen',
 cat_canned:'Canned food',cat_drinks:'Drinks',cat_snacks:'Sweets and snacks',
@@ -530,6 +547,20 @@ document.addEventListener('click',function(e){
       renderMain();
       toast(p.inCart?T('addedCart'):T('removedCart'));
     }
+  }
+  else if(a==='reset'){
+    $('rm').style.display='flex';
+  }
+  else if(a==='rmok'){
+    items.forEach(function(q){q.inCart=false});
+    save();
+    renderManage();
+    renderMain();
+    $('rm').style.display='none';
+    toast(T('resetDone'));
+  }
+  else if(a==='rmno'){
+    $('rm').style.display='none';
   }
   else if(a==='openS'){
     openD();
