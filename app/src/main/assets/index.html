@@ -36,7 +36,8 @@ input{font-family:inherit;font-size:16px}
 .task.dn .tt{color:#94a3b8;text-decoration:line-through}
 .tb{flex:1;min-width:0}
 .tt{font-weight:600;word-break:break-word;line-height:1.8}
-.qty{display:inline-block;background:var(--soft);color:var(--ght);border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.qty{display:inline-block;background:var(--soft);color:var(--ght);border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-inline-start:6px;vertical-align:middle}
+.tag{display:inline-block;border:1px solid var(--bd2);color:var(--mut);border-radius:8px;padding:0 8px;font-size:12px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
 .tm{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.6;word-break:break-word}
 .state{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap;padding-top:6px}
 .state.on{color:var(--c)}
@@ -55,10 +56,11 @@ label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:var(-
 .mrow{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid var(--bd);border-radius:10px}
 .mrow:last-child{border-bottom:0}
 .mrow.ed{background:var(--edbg)}
-.mrow.hid{opacity:.45}
+.mrow.hid .mi{opacity:.45}
 .mi{flex:1;min-width:0}
 .mi b{display:block;word-break:break-word}
 .mi small{display:block;color:var(--mut);font-size:13px;margin-top:3px;line-height:1.6}
+.ib{background:transparent;border:0;width:40px;height:40px;font-size:20px;color:var(--tx);padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;padding:4px 0}
 .sw{direction:ltr;width:52px;height:30px;border-radius:15px;background:#94a3b8;position:relative;padding:0;flex-shrink:0;transition:background .2s}
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -67,13 +69,13 @@ label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:var(-
 .lb{flex:1;padding:12px;border-radius:12px;background:var(--soft);color:var(--ght);font-weight:700}
 .lb.on{background:var(--c);color:#fff}
 .ver{text-align:center;color:var(--mut);font-size:14px;padding:6px 0 0}
-.ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:24}
+.ov{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,23,42,.5);z-index:24}
 .ov.open{display:block}
 #drawer{position:fixed;top:0;bottom:0;left:0;width:88%;max-width:400px;background:var(--bg);z-index:25;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
 #drawer.open{transform:translateX(0);visibility:visible;box-shadow:4px 0 16px rgba(0,0,0,.3)}
 html[dir=ltr] #drawer{left:auto;right:0;transform:translateX(105%)}
 html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0,0,0,.3)}
-.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;align-items:center;justify-content:center;padding:20px}
+.modal{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,23,42,.55);z-index:40;align-items:center;justify-content:center;padding:20px}
 .sheet{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:340px;max-height:80vh;overflow-y:auto}
 .sheet h3{margin:0 0 12px;text-align:center}
 .sheet p{text-align:center;color:var(--mut2);word-break:break-word}
@@ -92,16 +94,12 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
           <path fill="#fff" d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03L23.88 6H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2S16.9 22 18 22s2-.9 2-2-.9-2-2-2z"/>
         </g>
       </svg>
-
       <div class="hd">
         <h1 data-t="hTitle">راشن</h1>
         <small data-t="hSub">قائمة مشتريات الشهر</small>
       </div>
     </div>
-
-    <button class="hb" data-act="openS" aria-label="الإعدادات">
-      <span></span><span></span><span></span>
-    </button>
+    <button class="hb" data-act="openS" aria-label="الإعدادات"><span></span><span></span><span></span></button>
   </div>
 
   <div class="wrap">
@@ -122,13 +120,11 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
   </div>
 
   <div class="wrap">
-
     <div class="card">
       <div class="srow">
         <span data-t="dark">الوضع الداكن</span>
         <button class="sw" id="sw" data-act="theme"><i></i></button>
       </div>
-
       <label data-t="lang">اللغة</label>
       <div class="row" style="margin-top:0">
         <button class="lb" id="lAr" data-act="lang" data-v="ar">العربية</button>
@@ -140,16 +136,16 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
       <h2 id="formTitle">إضافة سلعة</h2>
 
       <label data-t="lblName">اسم السلعة</label>
-      <input class="in" id="fName" data-p="phName" maxlength="120" placeholder="مثال: معكرونة أبو قوس">
+      <input class="in" id="fName" data-p="phName" maxlength="120">
 
       <label data-t="lblQty">كمية السلعة</label>
-      <input class="in" id="fQty" data-p="phQty" maxlength="30" placeholder="مثال: 2 أو 2 كيس">
+      <input class="in" id="fQty" data-p="phQty" maxlength="30">
 
       <label data-t="lblCat">الفئة</label>
       <div class="chips" id="chips"></div>
 
       <label data-t="lblNote">الملاحظات (اختياري)</label>
-      <input class="in" id="fNote" data-p="phNote" maxlength="150" placeholder="مثال: من المتجر القريب">
+      <input class="in" id="fNote" data-p="phNote" maxlength="150">
 
       <div class="row">
         <button class="pri" id="saveBtn" data-act="save">إضافة</button>
@@ -158,14 +154,11 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
     </div>
 
     <div class="card">
-      <h2 id="mTitle">إدارة السلع</h2>
+      <h2 data-t="mTitle">إدارة السلع</h2>
       <div id="mlist"></div>
     </div>
 
-    <div class="ver">
-      <span data-t="verL">رقم النسخة</span>: <b id="ver"></b>
-    </div>
-
+    <div class="ver"><span data-t="verL">رقم النسخة</span>: <b id="ver"></b></div>
   </div>
 </div>
 
@@ -173,7 +166,6 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
   <div class="sheet">
     <h3 data-t="delT">حذف السلعة؟</h3>
     <p id="cmP"></p>
-
     <div class="row">
       <button class="dg" data-act="cmok" data-t="del">حذف</button>
       <button class="gh" data-act="cmno" data-t="cancel">إلغاء</button>
@@ -184,7 +176,7 @@ html[dir=ltr] #drawer.open{transform:translateX(0);box-shadow:-4px 0 16px rgba(0
 <div id="toast"></div>
 
 <script>
-var VER='2.0',KEY='ration-list-v1';
+var VER='2.1',KEY='ration-list-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -247,19 +239,9 @@ cat_household:'Household',cat_other:'Other'
 }};
 
 var CATS=[
-['grocery','#16a34a','🛒'],
-['produce','#65a30d','🥬'],
-['dairy','#2563eb','🥛'],
-['meat','#dc2626','🥩'],
-['bakery','#d97706','🍞'],
-['frozen','#0284c7','🧊'],
-['canned','#78716c','🥫'],
-['drinks','#0891b2','🥤'],
-['snacks','#db2777','🍪'],
-['cleaning','#7c3aed','🧴'],
-['personal','#0d9488','🧼'],
-['household','#475569','🏠'],
-['other','#64748b','📦']
+['grocery','🛒'],['produce','🥬'],['dairy','🥛'],['meat','🥩'],['bakery','🍞'],
+['frozen','🧊'],['canned','🥫'],['drinks','🥤'],['snacks','🍪'],['cleaning','🧴'],
+['personal','🧼'],['household','🏠'],['other','📦']
 ];
 
 function T(k){return L[lang][k]||k}
@@ -270,7 +252,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function cat(id){for(var i=0;i<CATS.length;i++){if(CATS[i][0]===id)return CATS[i]}return CATS[CATS.length-1]}
 
 function eyeSvg(off){
-  var a='viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:middle" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  var a='viewBox="0 0 24 24" style="width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   if(off){
     return '<svg '+a+'><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12L9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
   }
@@ -282,32 +264,25 @@ function newForm(){
 }
 
 var items=[],raw=null;
-
 try{
   raw=localStorage.getItem(KEY);
   if(raw)items=JSON.parse(raw);
 }catch(e){items=[]}
-
 if(!Array.isArray(items))items=[];
 
-/* ترحيل البيانات القديمة دون حذفها */
+/* ترحيل البيانات القديمة */
 if(raw===null){
   try{
     var old=JSON.parse(localStorage.getItem('ration-purchases-v1')||'[]');
-    var oldMap={food:'grocery',home:'cleaning',transport:'other',bills:'other',other:'other'};
-
     if(Array.isArray(old)){
       old.forEach(function(p,i){
         if(!p||!p.name)return;
-
         items.push({
           id:'old'+Date.now()+i,
-          name:String(p.name),
-          quantity:'',
-          category:oldMap[p.category]||'other',
-          note:String(p.store||''),
-          month:/^\d{4}-\d{2}/.test(p.date||'')?p.date.slice(0,7):currentMonth(),
-          inCart:false,
+          name:p.name,
+          category:p.category==='food'?'grocery':'other',
+          note:p.store||'',
+          month:String(p.date||'').slice(0,7),
           hidden:!!p.hidden,
           created:Date.now()+i
         });
@@ -341,7 +316,7 @@ function save(){
 
 function find(id){
   for(var i=0;i<items.length;i++){
-    if(String(items[i].id)===String(id))return items[i];
+    if(items[i].id===String(id))return items[i];
   }
   return null;
 }
@@ -356,7 +331,6 @@ function toast(m){
 
 function listForMonth(){
   var month=currentMonth();
-
   return items.filter(function(p){
     return !p.hidden&&p.month===month;
   }).sort(function(a,b){
@@ -368,10 +342,9 @@ function renderStats(){
   var l=listForMonth();
   var total=l.length;
   var done=l.filter(function(p){return p.inCart}).length;
-  var left=total-done;
   var pct=total?Math.round(done*100/total):0;
   var note=total
-    ? pct+'% · '+T('inCart')+': '+done+' · '+T('remaining')+': '+left
+    ? pct+'% · '+T('inCart')+': '+done+' · '+T('remaining')+': '+(total-done)
     : T('addFirst');
 
   $('stats').innerHTML=
@@ -385,26 +358,19 @@ function renderList(){
   var h='<h2>'+T('listTitle')+'</h2>';
 
   l.forEach(function(p){
-    var quantity=p.quantity
-      ? ' <span class="qty">'+esc(p.quantity)+'</span>'
-      : '';
-
-    var note=p.note
-      ? '<div class="tm">'+esc(p.note)+'</div>'
-      : '';
+    var c=cat(p.category);
+    var quantity=p.quantity?' <span class="qty">'+esc(p.quantity)+'</span>':'';
+    var category=' <span class="tag">'+c[1]+' '+T('cat_'+p.category)+'</span>';
+    var note=p.note?'<div class="tm">'+esc(p.note)+'</div>':'';
 
     h+=
       '<div class="task'+(p.inCart?' dn':'')+'">'+
-        '<button class="chk" data-act="toggle" data-id="'+p.id+'" aria-label="'+T('inCart')+'">'+
-          (p.inCart?'✓':'')+
-        '</button>'+
+        '<button class="chk" data-act="toggle" data-id="'+esc(p.id)+'" aria-label="'+T('inCart')+'">'+(p.inCart?'✓':'')+'</button>'+
         '<div class="tb">'+
-          '<div class="tt">'+esc(p.name)+quantity+'</div>'+
+          '<div class="tt">'+esc(p.name)+quantity+category+'</div>'+
           note+
         '</div>'+
-        '<div class="state'+(p.inCart?' on':'')+'">'+
-          (p.inCart?T('inCart'):T('waiting'))+
-        '</div>'+
+        '<div class="state'+(p.inCart?' on':'')+'">'+(p.inCart?T('inCart'):T('waiting'))+'</div>'+
       '</div>';
   });
 
@@ -441,7 +407,7 @@ function renderForm(fill){
 
   var h='';
   CATS.forEach(function(c){
-    h+='<button class="chip'+(ed.category===c[0]?' on':'')+'" data-act="cat" data-v="'+c[0]+'">'+c[2]+' '+T('cat_'+c[0])+'</button>';
+    h+='<button class="chip'+(ed.category===c[0]?' on':'')+'" data-act="cat" data-v="'+c[0]+'">'+c[1]+' '+T('cat_'+c[0])+'</button>';
   });
   $('chips').innerHTML=h;
 }
@@ -450,13 +416,10 @@ function renderManage(){
   var l=items.slice().sort(function(a,b){
     return b.created-a.created;
   });
-
-  $('mTitle').textContent=T('mTitle');
   var h='';
 
   l.forEach(function(p){
     var meta=[T('cat_'+p.category)];
-
     if(p.quantity)meta.push(T('qtyShort')+': '+p.quantity);
     if(p.note)meta.push(p.note);
     if(p.inCart)meta.push(T('inCart'));
@@ -464,13 +427,10 @@ function renderManage(){
 
     h+=
       '<div class="mrow'+(ed.id===p.id?' ed':'')+(p.hidden?' hid':'')+'">'+
-        '<div class="mi">'+
-          '<b>'+esc(p.name)+'</b>'+
-          '<small>'+esc(meta.join(' · '))+'</small>'+
-        '</div>'+
-        '<button class="ib" data-act="edit" data-id="'+p.id+'" title="'+T('editT')+'">✏️</button>'+
-        '<button class="ib" data-act="hide" data-id="'+p.id+'" title="'+(p.hidden?T('show'):T('hide'))+'">'+eyeSvg(!p.hidden)+'</button>'+
-        '<button class="ib" data-act="del" data-id="'+p.id+'" title="'+T('del')+'">🗑️</button>'+
+        '<div class="mi"><b>'+esc(p.name)+'</b><small>'+esc(meta.join(' · '))+'</small></div>'+
+        '<button class="ib" data-act="edit" data-id="'+esc(p.id)+'" title="'+T('editT')+'">✏️</button>'+
+        '<button class="ib" data-act="hide" data-id="'+esc(p.id)+'" title="'+(p.hidden?T('show'):T('hide'))+'">'+eyeSvg(!p.hidden)+'</button>'+
+        '<button class="ib" data-act="del" data-id="'+esc(p.id)+'" title="'+T('del')+'">🗑️</button>'+
       '</div>';
   });
 
@@ -483,7 +443,6 @@ function resetForm(){
 
 function doSave(){
   syncEd();
-
   var name=ed.name.trim();
 
   if(!name){
@@ -512,7 +471,6 @@ function doSave(){
 
   save();
   toast(isNew?T('tAdded'):T('tSaved'));
-
   resetForm();
   renderForm(true);
   renderManage();
@@ -526,7 +484,6 @@ function applyTheme(){
 
 function applyLang(){
   var d=L[lang],h=document.documentElement;
-
   h.lang=lang;
   h.dir=lang==='ar'?'rtl':'ltr';
   document.title=d.hTitle;
@@ -567,7 +524,6 @@ document.addEventListener('click',function(e){
 
   if(a==='toggle'){
     p=find(id);
-
     if(p){
       p.inCart=!p.inCart;
       save();
@@ -575,23 +531,19 @@ document.addEventListener('click',function(e){
       toast(p.inCart?T('addedCart'):T('removedCart'));
     }
   }
-
   else if(a==='openS'){
     openD();
   }
-
   else if(a==='back'){
     resetForm();
     closeD();
     renderMain();
   }
-
   else if(a==='theme'){
     dark=!dark;
     localStorage.setItem('ration-theme-v1',dark?'dark':'light');
     applyTheme();
   }
-
   else if(a==='lang'){
     if(lang!==el.dataset.v){
       lang=el.dataset.v;
@@ -599,44 +551,30 @@ document.addEventListener('click',function(e){
       applyLang();
     }
   }
-
   else if(a==='cat'){
     syncEd();
     ed.category=el.dataset.v;
     renderForm(false);
   }
-
   else if(a==='save'){
     doSave();
   }
-
   else if(a==='cancelEdit'){
     resetForm();
     renderForm(true);
     renderManage();
   }
-
   else if(a==='edit'){
     p=find(id);
-
     if(p){
-      ed={
-        id:p.id,
-        name:p.name,
-        quantity:p.quantity,
-        category:p.category,
-        note:p.note
-      };
-
+      ed={id:p.id,name:p.name,quantity:p.quantity,category:p.category,note:p.note};
       renderForm(true);
       renderManage();
       $('drawer').scrollTop=0;
     }
   }
-
   else if(a==='hide'){
     p=find(id);
-
     if(p){
       p.hidden=!p.hidden;
       save();
@@ -645,35 +583,26 @@ document.addEventListener('click',function(e){
       toast(p.hidden?T('tHid'):T('tShow'));
     }
   }
-
   else if(a==='del'){
     p=find(id);
-
     if(p){
       delId=p.id;
       $('cmP').textContent=p.name;
       $('cm').style.display='flex';
     }
   }
-
   else if(a==='cmok'){
-    items=items.filter(function(q){
-      return q.id!==delId;
-    });
-
+    items=items.filter(function(q){return q.id!==delId});
     save();
-
     if(ed.id===delId){
       resetForm();
       renderForm(true);
     }
-
     renderManage();
     renderMain();
     toast(T('tDel'));
     $('cm').style.display='none';
   }
-
   else if(a==='cmno'){
     $('cm').style.display='none';
   }
