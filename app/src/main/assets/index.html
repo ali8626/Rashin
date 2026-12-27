@@ -40,6 +40,7 @@ h1{margin:0;font-size:24px;font-weight:600}
 .empty{text-align:center;color:var(--mut);padding:24px 0;line-height:1.8}
 .hint{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 0;line-height:1.7}
 label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px}
+label[data-t="lang"]{font-size:16px}
 .in{width:100%;padding:12px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
 .in:focus{outline:0;border-color:var(--c)}
 .row{display:flex;gap:8px;margin-top:16px}
@@ -134,6 +135,13 @@ html[dir=ltr] #drawer{left:auto;right:0}
     <div class="card">
       <button class="dg" style="width:100%" data-act="reset" data-t="resetT"></button>
     </div>
+    <div class="card">
+      <h2 data-t="backup"></h2>
+      <div class="row">
+        <button class="pri" data-act="fileSave" data-t="fileSave"></button>
+        <button class="gh" data-act="fileLoad" data-t="fileLoad"></button>
+      </div>
+    </div>
     <div class="ver"><span data-t="ver"></span>: <b id="ver"></b></div>
   </div>
 </div>
@@ -153,7 +161,7 @@ html[dir=ltr] #drawer{left:auto;right:0}
 <div id="toast"></div>
 
 <script>
-var VER='2.8',KEY='ration-list-v1',QKEY='ration-quick-v1';
+var VER='3.0',KEY='ration-list-v1',QKEY='ration-quick-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -168,7 +176,10 @@ add:'إضافة سلعة',edit:'تعديل سلعة',name:'اسم السلعة',
 qty:'كمية السلعة',qtyPh:'مثال: 2 أو 2 كيس',note:'الملاحظات (اختياري)',
 addB:'إضافة',saveB:'حفظ التعديل',cancel:'إلغاء',manage:'إدارة وترتيب السلع',none:'لا توجد سلع',
 qtyS:'الكمية',hidden:'مخفية',needName:'اكتب اسم السلعة',saved:'تم الحفظ ✓',
-resetT:'إعادة ضبط السلع',resetQ:'إزالة علامة ✅ من جميع السلع؟',delT:'حذف السلعة؟',yes:'نعم'},
+resetT:'إعادة ضبط السلع',resetQ:'إزالة علامة ✅ من جميع السلع؟',delT:'حذف السلعة؟',yes:'نعم',
+backup:'النسخة الاحتياطية',fileSave:'حفظ ملف',fileLoad:'استعادة من ملف',
+fileSaved:'تم حفظ الملف ✓',fileError:'تعذّرت العملية',fileBad:'الملف غير صحيح',
+restoreT:'استعادة النسخة؟',restoreQ:'ستحل محل القوائم الحالية'},
 en:{title:'Ration',sub:'Monthly shopping list',setT:'Settings',setS:'Manage and sort items',
 dark:'Dark mode',lang:'Language',ver:'Version',
 quick:'Quick list ⚡',quickPh:'Example: Bread',
@@ -179,7 +190,10 @@ add:'Add item',edit:'Edit item',name:'Item name',namePh:'Example: Green tea',
 qty:'Quantity',qtyPh:'Example: 2 packs',note:'Notes (optional)',
 addB:'Add',saveB:'Save changes',cancel:'Cancel',manage:'Manage and sort items',none:'No items',
 qtyS:'Qty',hidden:'hidden',needName:'Enter the item name',saved:'Saved ✓',
-resetT:'Reset items',resetQ:'Uncheck all items?',delT:'Delete item?',yes:'Yes'}
+resetT:'Reset items',resetQ:'Uncheck all items?',delT:'Delete item?',yes:'Yes',
+backup:'Backup',fileSave:'Save file',fileLoad:'Restore file',
+fileSaved:'File saved ✓',fileError:'Something went wrong',fileBad:'Invalid file',
+restoreT:'Restore backup?',restoreQ:'It will replace your current lists'}
 };
 
 var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
@@ -207,7 +221,7 @@ var items=load(KEY).filter(function(p){return p&&p.name}).map(function(p,i){
   };
 }).sort(function(a,b){return a.created-b.created});
 
-var quick=load(QKEY);
+var quick=load(QKEY).filter(function(p){return p&&p.name});
 var editId=null,pending=null,timer=null;
 
 function save(){localStorage.setItem(KEY,JSON.stringify(items))}
@@ -326,6 +340,25 @@ function ask(title,text,action){
   $('ask').style.display='flex';
 }
 
+/* النسخة الاحتياطية */
+function onBackupSaved(){toast(T('fileSaved'))}
+function onBackupError(){toast(T('fileError'))}
+function onBackupLoaded(text){
+  var data;
+  try{data=JSON.parse(text)}catch(e){}
+  if(!data||!Array.isArray(data.items)||!Array.isArray(data.quick)){
+    toast(T('fileBad'));
+    return;
+  }
+  ask(T('restoreT'),T('restoreQ'),function(){
+    items=data.items.filter(function(p){return p&&p.name});
+    quick=data.quick.filter(function(p){return p&&p.name});
+    save();
+    saveQuick();
+    location.reload();
+  });
+}
+
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');
   if(!el)return;
@@ -381,6 +414,11 @@ document.addEventListener('click',function(e){
       items.forEach(function(x){x.inCart=false});
     });
   }
+  else if(a==='fileSave'){
+    var day=new Date().toISOString().slice(0,10);
+    Backup.save(JSON.stringify({items:items,quick:quick}),'ration-'+day+'.json');
+  }
+  else if(a==='fileLoad'){Backup.open()}
   else if(a==='yes'){
     if(pending)pending();
     pending=null;
