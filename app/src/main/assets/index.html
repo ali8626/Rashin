@@ -47,6 +47,9 @@ label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px}
 .gh,.lb{background:var(--soft)}
 .pri,.lb.on{background:var(--c);color:#fff}
 .dg{background:#dc2626;color:#fff}
+#qForm{display:flex;gap:8px}
+#qName{flex:1;min-width:0}
+#qForm .pri{flex:0 0 52px}
 .mrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .mrow.ed{background:var(--edbg)}
 .mrow.hid .mi{opacity:.45}
@@ -85,6 +88,14 @@ html[dir=ltr] #drawer{left:auto;right:0}
 </div>
 
 <div class="wrap">
+  <div class="card">
+    <h2 data-t="quick"></h2>
+    <form id="qForm">
+      <input class="in" id="qName" data-p="quickPh" maxlength="120">
+      <button class="pri">＋</button>
+    </form>
+    <div id="qList"></div>
+  </div>
   <div class="card" id="stats"></div>
   <div class="card" id="list"></div>
 </div>
@@ -142,13 +153,14 @@ html[dir=ltr] #drawer{left:auto;right:0}
 <div id="toast"></div>
 
 <script>
-var VER='2.7',KEY='ration-list-v1';
+var VER='2.8',KEY='ration-list-v1',QKEY='ration-quick-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
 var L={
 ar:{title:'راشن',sub:'قائمة مشتريات الشهر',setT:'الإعدادات',setS:'إدارة وترتيب السلع',
 dark:'الوضع الداكن',lang:'اللغة',ver:'رقم النسخة',
+quick:'على السريع ⚡',quickPh:'مثال: خبز',
 now:'قائمة هذا الشهر',list:'قائمة المشتريات',inCart:'في السلة',left:'متبقٍ',
 empty:'قائمة هذا الشهر فارغة 🛍️',emptyH:'أضف السلع من الإعدادات ☰',
 hint:'اضغط الدائرة عند وضع السلعة في العربة، واضغطها مرة أخرى للتراجع.',
@@ -159,6 +171,7 @@ qtyS:'الكمية',hidden:'مخفية',needName:'اكتب اسم السلعة',
 resetT:'إعادة ضبط السلع',resetQ:'إزالة علامة ✅ من جميع السلع؟',delT:'حذف السلعة؟',yes:'نعم'},
 en:{title:'Ration',sub:'Monthly shopping list',setT:'Settings',setS:'Manage and sort items',
 dark:'Dark mode',lang:'Language',ver:'Version',
+quick:'Quick list ⚡',quickPh:'Example: Bread',
 now:'This month’s list',list:'Shopping list',inCart:'In cart',left:'Remaining',
 empty:'This month’s list is empty 🛍️',emptyH:'Add items from settings ☰',
 hint:'Tap the circle when the item is in your cart. Tap again to undo.',
@@ -177,11 +190,11 @@ function T(k){return L[lang][k]}
 function $(i){return document.getElementById(i)}
 function month(){var d=new Date(),m=d.getMonth()+1;return d.getFullYear()+'-'+(m<10?'0':'')+m}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(k){
+  try{var x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}
+}
 
-var items=[];
-try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
-if(!Array.isArray(items))items=[];
-items=items.filter(function(p){return p&&p.name}).map(function(p,i){
+var items=load(KEY).filter(function(p){return p&&p.name}).map(function(p,i){
   return {
     id:String(p.id||('p'+Date.now()+i)),
     name:String(p.name),
@@ -194,6 +207,7 @@ items=items.filter(function(p){return p&&p.name}).map(function(p,i){
   };
 }).sort(function(a,b){return a.created-b.created});
 
+var quick=load(QKEY);
 var editId=null,pending=null,timer=null;
 
 function save(){localStorage.setItem(KEY,JSON.stringify(items))}
@@ -203,6 +217,37 @@ function toast(m){
   clearTimeout(timer);timer=setTimeout(function(){e.style.opacity=0},1800);
 }
 
+/* على السريع */
+function renderQuick(){
+  $('qList').innerHTML=quick.map(function(p,i){
+    return '<div class="task'+(p.done?' dn':'')+'">'+
+      '<button class="chk" data-q="check" data-i="'+i+'">'+(p.done?'✓':'')+'</button>'+
+      '<div class="tb"><div class="tt">'+esc(p.name)+'</div></div>'+
+      '<button class="ib" data-q="del" data-i="'+i+'">✕</button></div>';
+  }).join('');
+}
+function saveQuick(){
+  localStorage.setItem(QKEY,JSON.stringify(quick));
+  renderQuick();
+}
+$('qForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('qName').value.trim();
+  if(!name)return;
+  quick.push({name:name,done:false});
+  $('qName').value='';
+  saveQuick();
+});
+$('qList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-q]');
+  if(!b)return;
+  var i=+b.dataset.i;
+  if(b.dataset.q==='check')quick[i].done=!quick[i].done;
+  else quick.splice(i,1);
+  saveQuick();
+});
+
+/* الراشن */
 function renderMain(){
   var l=items.filter(function(p){return !p.hidden&&p.month===month()});
   var done=l.filter(function(p){return p.inCart}).length;
@@ -270,6 +315,7 @@ function apply(){
   document.querySelectorAll('[data-p]').forEach(function(e){e.placeholder=T(e.dataset.p)});
   $('ver').textContent=VER;
   formLabels();
+  renderQuick();
   refresh();
 }
 
