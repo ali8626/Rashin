@@ -14,12 +14,14 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 button,input{font-family:inherit;font-size:16px}
 button{cursor:pointer;border:0;color:var(--tx)}
 .top{background:var(--top);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.brand{display:flex;align-items:center;gap:10px}
+.brand,.btns{display:flex;align-items:center}
+.brand{gap:10px}
 .logo{width:46px;height:46px}
 h1{margin:0;font-size:24px;font-weight:600}
 .top small{display:block;font-size:14px}
 .hb{background:none;width:44px;height:44px;padding:0;font-size:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
 .hb span{display:block;width:26px;height:3px;background:var(--tx);border-radius:2px}
+.plus{font-size:34px}
 .wrap{padding:12px 12px 40px;max-width:600px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .card h2{margin:0 0 10px;font-size:17px}
@@ -67,6 +69,7 @@ label[data-t="lang"]{font-size:16px}
 .ver{text-align:center;color:var(--mut);font-size:14px}
 #drawer{position:fixed;top:0;bottom:0;left:0;width:88%;max-width:400px;background:var(--bg);z-index:25;overflow-y:auto;display:none}
 #drawer.open{display:block}
+#drawer:not(.addm) .addc,#drawer.addm .setc{display:none}
 html[dir=ltr] #drawer{left:auto;right:0}
 .ov{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,23,42,.5);z-index:24}
 #drawer.open+.ov{display:block}
@@ -85,7 +88,10 @@ html[dir=ltr] #drawer{left:auto;right:0}
     </svg>
     <div><h1 data-t="title">راشن</h1><small data-t="sub"></small></div>
   </div>
-  <button class="hb" data-act="open"><span></span><span></span><span></span></button>
+  <div class="btns">
+    <button class="hb plus" data-act="openAdd">＋</button>
+    <button class="hb" data-act="open"><span></span><span></span><span></span></button>
+  </div>
 </div>
 
 <div class="wrap">
@@ -103,11 +109,11 @@ html[dir=ltr] #drawer{left:auto;right:0}
 
 <div id="drawer">
   <div class="top">
-    <div><h1 data-t="setT"></h1><small data-t="setS"></small></div>
+    <div><h1 id="dTitle"></h1><small id="dSub"></small></div>
     <button class="hb" data-act="back">✕</button>
   </div>
   <div class="wrap">
-    <div class="card">
+    <div class="card setc">
       <div class="srow"><span data-t="dark"></span><button class="sw" id="sw" data-act="theme"><i></i></button></div>
       <label data-t="lang"></label>
       <div class="row" style="margin-top:0">
@@ -115,7 +121,7 @@ html[dir=ltr] #drawer{left:auto;right:0}
         <button class="lb" id="lEn" data-act="lang" data-v="en">English</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card addc">
       <h2 id="formTitle"></h2>
       <label data-t="name"></label>
       <input class="in" id="fName" data-p="namePh" maxlength="120">
@@ -128,21 +134,21 @@ html[dir=ltr] #drawer{left:auto;right:0}
         <button class="gh" id="cancelBtn" data-act="cancel" data-t="cancel"></button>
       </div>
     </div>
-    <div class="card">
+    <div class="card addc">
       <h2 data-t="manage"></h2>
       <div id="mlist"></div>
     </div>
-    <div class="card">
+    <div class="card setc">
       <button class="dg" style="width:100%" data-act="reset" data-t="resetT"></button>
     </div>
-    <div class="card">
+    <div class="card setc">
       <h2 data-t="backup"></h2>
       <div class="row">
         <button class="pri" data-act="fileSave" data-t="fileSave"></button>
         <button class="gh" data-act="fileLoad" data-t="fileLoad"></button>
       </div>
     </div>
-    <div class="ver"><span data-t="ver"></span>: <b id="ver"></b></div>
+    <div class="ver setc"><span data-t="ver"></span>: <b id="ver"></b></div>
   </div>
 </div>
 <div class="ov" data-act="back"></div>
@@ -161,16 +167,17 @@ html[dir=ltr] #drawer{left:auto;right:0}
 <div id="toast"></div>
 
 <script>
-var VER='3.0',KEY='ration-list-v1',QKEY='ration-quick-v1';
+var VER='3.1',KEY='ration-list-v1',QKEY='ration-quick-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
 var L={
-ar:{title:'راشن',sub:'قائمة مشتريات الشهر',setT:'الإعدادات',setS:'إدارة وترتيب السلع',
+ar:{title:'راشن',sub:'قائمة مشتريات الشهر',setT:'الإعدادات',setS:'المظهر واللغة والنسخ الاحتياطي',
+addT:'السلع',addS:'إضافة وإدارة وترتيب',
 dark:'الوضع الداكن',lang:'اللغة',ver:'رقم النسخة',
 quick:'على السريع ⚡',quickPh:'مثال: خبز',
 now:'قائمة هذا الشهر',list:'قائمة المشتريات',inCart:'في السلة',left:'متبقٍ',
-empty:'قائمة هذا الشهر فارغة 🛍️',emptyH:'أضف السلع من الإعدادات ☰',
+empty:'قائمة هذا الشهر فارغة 🛍️',emptyH:'أضف السلع بالزر ＋',
 hint:'اضغط الدائرة عند وضع السلعة في العربة، واضغطها مرة أخرى للتراجع.',
 add:'إضافة سلعة',edit:'تعديل سلعة',name:'اسم السلعة',namePh:'مثال: معكرونة أبو قوس',
 qty:'كمية السلعة',qtyPh:'مثال: 2 أو 2 كيس',note:'الملاحظات (اختياري)',
@@ -180,11 +187,12 @@ resetT:'إعادة ضبط السلع',resetQ:'إزالة علامة ✅ من ج�
 backup:'النسخة الاحتياطية',fileSave:'حفظ ملف',fileLoad:'استعادة من ملف',
 fileSaved:'تم حفظ الملف ✓',fileError:'تعذّرت العملية',fileBad:'الملف غير صحيح',
 restoreT:'استعادة النسخة؟',restoreQ:'ستحل محل القوائم الحالية'},
-en:{title:'Ration',sub:'Monthly shopping list',setT:'Settings',setS:'Manage and sort items',
+en:{title:'Ration',sub:'Monthly shopping list',setT:'Settings',setS:'Theme, language and backup',
+addT:'Items',addS:'Add, manage and sort',
 dark:'Dark mode',lang:'Language',ver:'Version',
 quick:'Quick list ⚡',quickPh:'Example: Bread',
 now:'This month’s list',list:'Shopping list',inCart:'In cart',left:'Remaining',
-empty:'This month’s list is empty 🛍️',emptyH:'Add items from settings ☰',
+empty:'This month’s list is empty 🛍️',emptyH:'Add items with the ＋ button',
 hint:'Tap the circle when the item is in your cart. Tap again to undo.',
 add:'Add item',edit:'Edit item',name:'Item name',namePh:'Example: Green tea',
 qty:'Quantity',qtyPh:'Example: 2 packs',note:'Notes (optional)',
@@ -309,6 +317,19 @@ function formLabels(){
   $('cancelBtn').style.display=editId?'block':'none';
 }
 
+function drawerTitle(){
+  var add=$('drawer').classList.contains('addm');
+  $('dTitle').textContent=T(add?'addT':'setT');
+  $('dSub').textContent=T(add?'addS':'setS');
+}
+
+function openDrawer(add){
+  $('drawer').classList.toggle('addm',add);
+  $('drawer').classList.add('open');
+  $('drawer').scrollTop=0;
+  drawerTitle();
+}
+
 function clearForm(){
   editId=null;
   $('fName').value=$('fQty').value=$('fNote').value='';
@@ -328,6 +349,7 @@ function apply(){
   document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.dataset.t)});
   document.querySelectorAll('[data-p]').forEach(function(e){e.placeholder=T(e.dataset.p)});
   $('ver').textContent=VER;
+  drawerTitle();
   formLabels();
   renderQuick();
   refresh();
@@ -364,7 +386,8 @@ document.addEventListener('click',function(e){
   if(!el)return;
   var a=el.dataset.act,i=index(el.dataset.id),p=items[i];
 
-  if(a==='open'){$('drawer').classList.add('open');$('drawer').scrollTop=0}
+  if(a==='open'){openDrawer(false)}
+  else if(a==='openAdd'){openDrawer(true)}
   else if(a==='back'){clearForm();$('drawer').classList.remove('open');refresh()}
   else if(a==='theme'){dark=!dark;localStorage.setItem('ration-theme-v1',dark?'dark':'light');apply()}
   else if(a==='lang'){lang=el.dataset.v;localStorage.setItem('ration-lang-v1',lang);apply()}
