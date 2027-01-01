@@ -21,7 +21,7 @@ h1{margin:0;font-size:24px;font-weight:600}
 .top small{display:block;font-size:14px}
 .hb{background:none;width:44px;height:44px;padding:0;font-size:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
 .hb span{display:block;width:26px;height:3px;background:var(--tx);border-radius:2px}
-.plus{font-size:34px}
+.plus svg{display:block;width:30px;height:30px}
 .wrap{padding:12px 12px 40px;max-width:600px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .card h2{margin:0 0 10px;font-size:17px}
@@ -89,7 +89,7 @@ html[dir=ltr] #drawer{left:auto;right:0}
     <div><h1 data-t="title">راشن</h1><small data-t="sub"></small></div>
   </div>
   <div class="btns">
-    <button class="hb plus" data-act="openAdd">＋</button>
+    <button class="hb plus" data-act="openAdd"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 4v22M4 15h22"/></svg></button>
     <button class="hb" data-act="open"><span></span><span></span><span></span></button>
   </div>
 </div>
@@ -167,7 +167,7 @@ html[dir=ltr] #drawer{left:auto;right:0}
 <div id="toast"></div>
 
 <script>
-var VER='3.1',KEY='ration-list-v1',QKEY='ration-quick-v1';
+var VER='3.2',KEY='ration-list-v1',QKEY='ration-quick-v1';
 var lang=localStorage.getItem('ration-lang-v1')==='en'?'en':'ar';
 var dark=(localStorage.getItem('ration-theme-v1')||'dark')==='dark';
 
@@ -269,9 +269,9 @@ $('qList').addEventListener('click',function(e){
   saveQuick();
 });
 
-/* الراشن */
+/* الراشن: تظهر كل السلع غير المخفية مهما كان شهر إضافتها */
 function renderMain(){
-  var l=items.filter(function(p){return !p.hidden&&p.month===month()});
+  var l=items.filter(function(p){return !p.hidden});
   var done=l.filter(function(p){return p.inCart}).length;
   var pct=l.length?Math.round(done*100/l.length):0;
 
@@ -455,4 +455,3 @@ apply();
 </script>
 </body>
 </html>
-
